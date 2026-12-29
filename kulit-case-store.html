@@ -263,10 +263,10 @@ a.arch:hover i{background:#c9a44c}
   <p class="lead">Kulit is a final year project created by four students. Through designs from timeless batik to delicate lace and festive editions, we aim to bring together everyday protection and personal style.</p>
   <p class="star">✦ MEET THE TEAM ✦</p>
   <div class="arches">
-    <div class="arch"><i>N</i><b>Nina</b><span>CDIM110</span></div>
-    <div class="arch"><i>P</i><b>Put</b><span>CDIM110</span></div>
-    <div class="arch"><i>L</i><b>Lulu</b><span>CDIM110</span></div>
-    <div class="arch"><i>J</i><b>Jess</b><span>CDIM110</span></div>
+    <div class="arch"><i>N</i><b>Nina</b></span></div>
+    <div class="arch"><i>P</i><b>Put</b></span></div>
+    <div class="arch"><i>L</i><b>Lulu</b></span></div>
+    <div class="arch"><i>J</i><b>Jess</b></span></div>
   </div>
 </div></section>
 </main>
@@ -836,5 +836,50 @@ body[data-page] #about,body[data-page] #help{min-height:70vh;text-align:center}
   subpage();
 })();
 </script>
+<button type="button" id="song" class="btn" aria-pressed="false" style="position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;background:#8e1f2c;color:#fff;border:1px solid #c9a44c">♫ Play music</button>
+<script>
+// Silent Night (public domain) in a soft music-box sound, no mp3 file needed
+(()=>{
+  const btn=document.getElementById("song");
+  const N={c:261.63,d:293.66,e:329.63,f:349.23,G:392,A:440,B:493.88,C:523.25,D:587.33,E:659.25,F:698.46};
+  const line="A2 A1 C1.5 B.5 A1 G1.5 A.5 G1 e3 ";
+  const tune=("G1.5 A.5 G1 e3 G1.5 A.5 G1 e3 D2 D1 B3 C2 C1 G3 "+line+line+"D2 D1 F1.5 D.5 B1 C3 E3 C1 G1 e1 G1.5 f.5 d1 c3").split(" ");
+  let ctx,timer;
+  function bell(freq,t,len,vol){
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.value=freq;
+    g.gain.setValueAtTime(.001,t);
+    g.gain.linearRampToValueAtTime(vol,t+.02);
+    g.gain.exponentialRampToValueAtTime(.001,t+len+.8);
+    o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+len+.8);
+  }
+  function play(){
+    let t=ctx.currentTime+.05;
+    tune.forEach(x=>{
+      const len=parseFloat(x.slice(1))*.5,freq=N[x[0]];
+      bell(freq,t,len,.14);bell(freq*2,t,len*.5,.03);
+      t+=len;
+    });
+    timer=setTimeout(play,(t-ctx.currentTime+1.5)*1000);
+  }
+  function set(on){
+    clearTimeout(timer);ctx?.close();ctx=null;
+    if(on){ctx=new (window.AudioContext||window.webkitAudioContext)();play()}
+    btn.textContent=on?"❚❚ Stop music":"♫ Play music";
+    btn.setAttribute("aria-pressed",on);
+  }
+  btn.onclick=()=>set(!ctx);
+  // plays on the Christmas Edition page, stops when the customer leaves it
+  function check(){
+    const xmas=location.hash==="#c-christmas";
+    btn.hidden=!xmas;set(xmas);
+  }
+  addEventListener("hashchange",check);
+  check();
+  // browsers hold sound until the first tap or key press, so start it then
+  ["pointerdown","keydown"].forEach(t=>addEventListener(t,()=>ctx?.resume()));
+})();
+</script>
+<style>footer{padding-bottom:5rem}@media print{#song{display:none!important}}</style>
 </body>
 </html>
